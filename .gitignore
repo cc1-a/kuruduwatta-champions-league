@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+*.log
+.DS_Store
+# Raw green-screen source videos (processed 15fps WebP sequences live in public/images/captains/seq/)
+*.mp4
