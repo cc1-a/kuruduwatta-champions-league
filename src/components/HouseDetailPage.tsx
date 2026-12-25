@@ -44,7 +44,7 @@ const SANCTUM_THEMES: Record<HouseId, SanctumTheme> = {
     particleMode: 'embers',
     seqBase: '/images/captains/seq/invictus',
     warriorScale: 1.24,
-    warriorOffsetY: 0.03,
+    warriorOffsetY: 0.11,
     loreParagraph:
       'Forged in solar bronze and unbroken resolve, Invictus stands unyielding under pressure. Sharp discipline and relentless composure turn every decisive fixture into golden momentum.',
     battleCry: 'Unconquered beneath the golden sun.',
@@ -73,7 +73,7 @@ const SANCTUM_THEMES: Record<HouseId, SanctumTheme> = {
   },
   gloria: {
     leaderDisplay: 'Resandi',
-    domainTitle: 'Grove of Artemis',
+    domainTitle: 'Hall of Apollo & Nike',
     primaryHex: '#43A380',
     secondaryHex: '#E9DFC5',
     haloInner: 'rgba(48, 134, 102, 0.44)',
@@ -86,7 +86,7 @@ const SANCTUM_THEMES: Record<HouseId, SanctumTheme> = {
     particleMode: 'motes',
     seqBase: '/images/captains/seq/gloria',
     warriorScale: 1.26,
-    warriorOffsetY: 0.04,
+    warriorOffsetY: 0.12,
     loreParagraph:
       'Crowned in laurel and calm precision, Gloria strikes with grace and relentless focus. Quiet preparation becomes unmistakable dominance when championship lights turn bright.',
     battleCry: 'Swift strike, laurel crown, eternal glory.',
@@ -452,7 +452,7 @@ export function HouseDetailPage({
           }
         }
       }
-      if (!chosen || !chosen.naturalWidth) return;
+      if (!chosen || !chosen.naturalWidth) return false;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cw = canvas.clientWidth || 460;
@@ -480,6 +480,7 @@ export function HouseDetailPage({
       const drawX = (cw - drawW) / 2;
       const drawY = ch - drawH + ch * theme.warriorOffsetY;
       ctx.drawImage(chosen, drawX, drawY, drawW, drawH);
+      return true;
     };
 
     // Load frame 0 eagerly so hero appears instantaneously
@@ -491,10 +492,9 @@ export function HouseDetailPage({
         if (disposed) return;
         frames[i] = img;
         if (i === 0 && lastDrawnIdxRef.current < 0) {
-          lastDrawnIdxRef.current = 0;
-          drawFrame(0);
+          if (drawFrame(0)) lastDrawnIdxRef.current = 0;
         } else if (i === Math.round(renderedFrameRef.current)) {
-          drawFrame(i);
+          if (drawFrame(i)) lastDrawnIdxRef.current = i;
         }
       };
     };
@@ -532,8 +532,9 @@ export function HouseDetailPage({
       }
       const idx = Math.max(0, Math.min(FRAME_COUNT - 1, Math.round(renderedFrameRef.current)));
       if (idx !== lastDrawnIdxRef.current) {
-        lastDrawnIdxRef.current = idx;
-        drawFrame(idx);
+        if (drawFrame(idx)) {
+          lastDrawnIdxRef.current = idx;
+        }
       }
       raf = window.requestAnimationFrame(tick);
     };
@@ -724,7 +725,7 @@ export function HouseDetailPage({
 
             {/* Chapter 2: Left lore reveal on desktop */}
             <div
-              className="pointer-events-none absolute left-8 hidden max-w-xs lg:block xl:left-12"
+              className="pointer-events-none absolute left-6 hidden max-w-xs border-l border-[rgba(245,243,238,0.14)] bg-[#080A0F]/68 px-5 py-4 backdrop-blur-sm lg:block xl:left-10"
               style={{
                 opacity: leftLoreOpacity,
                 transform: `translateY(${(1 - leftLoreOpacity) * 18}px)`,
@@ -744,7 +745,7 @@ export function HouseDetailPage({
 
             {/* Chapter 3: Right leadership & squad reveal on desktop */}
             <div
-              className="pointer-events-none absolute right-8 hidden max-w-xs text-right lg:block xl:right-12"
+              className="pointer-events-none absolute right-6 hidden max-w-xs border-r border-[rgba(245,243,238,0.14)] bg-[#080A0F]/68 px-5 py-4 text-right backdrop-blur-sm lg:block xl:right-10"
               style={{
                 opacity: rightStatsOpacity,
                 transform: `translateY(${(1 - rightStatsOpacity) * 18}px)`,
@@ -779,7 +780,7 @@ export function HouseDetailPage({
           </div>
 
           {/* Arrival Captain Name & Finale Battle Cry (Bottom clearing) */}
-          <div className="relative z-20 mx-auto mb-8 flex min-h-[96px] max-w-xl flex-col items-center justify-center px-4 text-center sm:mb-10">
+          <div className="relative z-20 mx-auto mb-8 flex min-h-[108px] w-full max-w-2xl flex-col items-center justify-center px-6 text-center sm:mb-10">
             <div
               className="absolute inset-x-0 flex flex-col items-center"
               style={{

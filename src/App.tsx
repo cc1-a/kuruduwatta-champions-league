@@ -155,6 +155,16 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const backToHouses = useCallback(() => {
+    window.history.pushState(null, '', '/#houses');
+    setIsAdminView(false);
+    setHousePageId(null);
+    setPlayers(rosterRepository.loadPlayers());
+    window.setTimeout(() => {
+      document.getElementById('houses')?.scrollIntoView({ behavior: 'auto' });
+    }, 60);
+  }, []);
+
   // Discrete keyboard shortcut: Shift+R opens Admin view when not typing
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -454,7 +464,7 @@ export function App() {
           players={players}
           stats={stats}
           onSelectHousePage={openHousePage}
-          onBackToSite={backToSite}
+          onBackToSite={backToHouses}
         />
       );
     }
